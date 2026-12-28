@@ -44,6 +44,7 @@ document.getElementById("life-calendar").innerHTML = `
 <button id="lc-save" data-t="save"></button>
 <button id="lc-print" class="link" data-t="print"></button>
 <p class="small" id="lc-msg" role="status"></p>
+<div id="lc-slot3"></div>
 <button id="lc-again"></button>
 </div>
 </div><div id="lc-bar" hidden><nav id="lc-tabs"></nav></div></div>
@@ -285,6 +286,8 @@ const list=(el,F)=>{el.innerHTML=F.map(()=>'<div><dt></dt><dd></dd></div>').join
 function views(){
   const on=s.mine;
   $('main').hidden=!on||view!=='life';$('edit').hidden=view!=='edit';
+  /* установка на телефон: на первом экране и на последнем */
+  if(view==='slide')$('slot3').append($('install'));else $('set').after($('install'));
   pickSel();const q=s.goals[s.sel];$('goals').textContent=T.goalsAdd;$('intro').hidden=has();$('keep').hidden=$('gedit').hidden=$('gl').hidden=$('top').hidden=!q;$('slide').hidden=!on||view!=='slide';
   const tabs=on&&has()&&view==='life';$('bar').hidden=!tabs;root.classList.toggle('tabs',tabs);
   $('tabs').innerHTML=[0,1,2].map(k=>`<button style="--g:${GC[k]}" aria-current="${s.sel===k}"><span></span></button>`).join('');

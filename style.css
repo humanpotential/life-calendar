@@ -123,7 +123,9 @@
 #lc .ph.white span{color:#0a1233}
 #lc #lc-out{display:block;max-width:100%;max-height:calc(100vh - 350px);max-height:calc(100dvh - 350px);width:auto;height:auto;border:1px solid var(--line)}
 #lc #lc-msg{margin-top:var(--u2)}
-#lc #lc-again{margin:var(--u) auto 0}
+#lc #lc-again{margin:var(--u2) auto 0}
+#lc #lc-slot3{margin-top:var(--u2);text-align:left}
+#lc #lc-slot3 details{border-top:1px solid var(--line)}
 /* настройки и установка */
 #lc details{border-bottom:1px solid var(--line);margin:0}
 #lc summary{min-height:46px;padding:12px 0;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none}
