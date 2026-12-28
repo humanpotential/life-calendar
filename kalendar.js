@@ -48,6 +48,15 @@ document.getElementById("life-calendar").innerHTML = `
 <button id="lc-again"></button>
 <a id="lc-logo" href="${(window.LIFE||{}).logoLink||"https://humanpotential.pro/"}" target="_blank" rel="noopener"><img src="${window.LIFE_BASE||""}logo.png" width="122" height="22" alt="Institute of Human Potential"></a>
 </div>
+<div id="lc-sheet" hidden>
+<button class="link back" id="lc-sback"></button>
+<h2 class="big" data-t="printTitle"></h2>
+<button id="lc-zoom"><img id="lc-page" alt="Лист А4 с моими событиями"></button>
+<p class="small" data-t="printZoom"></p>
+<button id="lc-doprint" data-t="print"></button>
+<button id="lc-dosave" class="link" data-t="printSave"></button>
+<p class="small" id="lc-smsg" role="status"></p>
+</div>
 </div><div id="lc-bar" hidden><nav id="lc-tabs"></nav></div></div>
 `;
 
@@ -242,7 +251,7 @@ const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
 const small=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
 /* iPhone и iPad: меню «Поделиться», остальные: файл сразу скачивается */
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-async function give(blob,name,ok,fail){
+async function give(blob,name,ok,fail,box='msg'){
   try{
     if(dl){const d=await dl;if(!d)throw 0;await d.save({filename:name,data:blob})}
     else{
@@ -250,8 +259,8 @@ async function give(blob,name,ok,fail){
       if(apple&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
       else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;l.click()}
     }
-    $('msg').textContent=ok;
-  }catch(e){$('msg').textContent=e&&e.name==='AbortError'?'':fail}
+    $(box).textContent=ok;
+  }catch(e){$(box).textContent=e&&e.name==='AbortError'?'':fail}
 }
 /* слайд под размер экрана: готовится сразу, как только его открыли */
 let ready=null;
@@ -270,7 +279,18 @@ $('again').addEventListener('click',()=>{ /* первое нажатие пер�
   s.goals=[null,null,null];s.sel=null;keep();screenGrid();go('edit');
 });
 $('save').addEventListener('click',()=>give(ready,'moi-sobytiya.png',T.saved,T.saveByHand));
-$('print').addEventListener('click',()=>{const c=document.createElement('canvas');sheet(c);give(pdf(c),'moi-sobytiya-A4.pdf',T.printed,T.printFail)});
+/* лист для печати: сначала показываем его целиком, под ним «Распечатать» и «Сохранить файл» */
+let file=null,paper=null;
+function page(){
+  const c=document.createElement('canvas');sheet(c);file=pdf(c);
+  const url=c.toDataURL('image/jpeg',.93);$('page').src=url;$('zoom').classList.remove('on');$('smsg').textContent=apple&&!dl?T.printApple:'';
+  unpage();paper=new Image();paper.id='life-paper';paper.alt='';paper.src=url;document.body.append(paper);document.body.classList.add('life-print');
+}
+function unpage(){if(paper)paper.remove();paper=null;document.body.classList.remove('life-print')}
+$('print').addEventListener('click',()=>go('sheet'));
+$('zoom').addEventListener('click',()=>{const z=$('zoom');z.classList.toggle('on');z.scrollLeft=0});
+$('doprint').addEventListener('click',()=>{$('smsg').textContent=T.printed;try{window.print()}catch(e){}});
+$('dosave').addEventListener('click',()=>give(file,'moi-sobytiya-A4.pdf',T.printSaved,T.printFail,'smsg'));
 
 /* ===== три важные даты ===== */
 const GC=TH.dark.g,has=()=>s.goals.some(Boolean),keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -289,7 +309,7 @@ function views(){
   $('main').hidden=!on||view!=='life';$('edit').hidden=view!=='edit';
   /* установка на телефон: на первом экране и на последнем */
   if(view==='slide')$('slot3').append($('install'));else $('set').after($('install'));
-  pickSel();const q=s.goals[s.sel];$('goals').textContent=T.goalsAdd;$('intro').hidden=has();$('keep').hidden=$('gedit').hidden=$('gl').hidden=$('top').hidden=!q;$('slide').hidden=!on||view!=='slide';
+  pickSel();const q=s.goals[s.sel];$('goals').textContent=T.goalsAdd;$('intro').hidden=has();$('keep').hidden=$('gedit').hidden=$('gl').hidden=$('top').hidden=!q;$('slide').hidden=!on||view!=='slide';$('sheet').hidden=!on||view!=='sheet';
   const tabs=on&&has()&&view==='life';$('bar').hidden=!tabs;root.classList.toggle('tabs',tabs);
   $('tabs').innerHTML=[0,1,2].map(k=>`<button style="--g:${GC[k]}" aria-current="${s.sel===k}"><span></span></button>`).join('');
   [...$('tabs').children].forEach((b,k)=>{b.firstChild.textContent=s.goals[k]?nm(k):'+ Добавить';b.onclick=()=>{if(!s.goals[k])return go('edit');s.sel=k;keep();screenGrid();views();$('tabs').children[k].focus({preventScroll:true})}});
@@ -341,11 +361,13 @@ $('gsave').addEventListener('click',()=>{
   s.goals=out;pickSel();keep();screenGrid();go('life');
 });
 function go(v,back){
+  if(v==='sheet'&&!has())v='life';
   view=v;if(!back)try{history.pushState({lc:v},'')}catch(e){}
-  if(v==='edit')editor();if(v==='slide')slide();views();scrollTo(0,0);
+  if(v==='edit')editor();if(v==='slide')slide();if(v==='sheet')page();else unpage();views();scrollTo(0,0);
 }
-addEventListener('popstate',e=>{if(s.mine)go(e.state&&['edit','slide'].includes(e.state.lc)?e.state.lc:'life',true)});
+addEventListener('popstate',e=>{if(s.mine)go(e.state&&['edit','slide','sheet'].includes(e.state.lc)?e.state.lc:'life',true)});
 $('goals').addEventListener('click',()=>go('edit'));$('gedit').addEventListener('click',()=>go('edit'));
+$('sback').textContent='← '+T.back;$('sback').addEventListener('click',()=>go('slide'));
 root.querySelectorAll('[data-back]').forEach(b=>{b.textContent='← '+T.back;b.addEventListener('click',()=>go('life'))});
 
 /* иконка и запуск без строки браузера */
