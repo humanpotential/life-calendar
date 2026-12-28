@@ -10,6 +10,9 @@
 #lc p,#lc h2{margin:0;color:#fff}
 #lc .in{max-width:1000px;margin:auto;padding:28px 20px 56px}
 #lc.tabs .in{padding-bottom:100px}
+/* на экранах событий только календарь: показатели, возраст и установка остаются на первом экране */
+#lc.tabs .cols{grid-template-columns:minmax(0,1fr);max-width:460px;margin:auto}
+#lc.tabs .cols>section+section{display:none}
 #lc .cols{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:calc(var(--u2)*2) 64px;align-items:start}
 #lc .view{max-width:460px;margin:auto}
 /* 1 */
