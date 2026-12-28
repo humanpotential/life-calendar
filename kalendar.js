@@ -216,10 +216,9 @@ function render(){
   [['a',20,6],['b',22,4],['c',24,2]].forEach(([k,lo,hi])=>{const e=$(k);e.step=2;e.min=lo;e.max=s.life-hi;e.value=s[k];$(k+'o').textContent='до '+s[k]});
   $('eo').textContent='до '+s.life;
   $('life-'+s.life).checked=true;
-  const F=[['Этот месяц жизни',`день ${r.gone} из ${r.len}`],['Прожито',`${mos(lived)} из ${s.life*12}`]];
+  const F=[['Прожито',`${mos(lived)} из ${s.life*12}`]];
   if(s.a*12>lived)F.push([T.many+' ещё',mos(s.a*12-lived)]);
   if(s.c*12>lived)F.push(['Активных лет всего впереди',yrs(Math.floor((s.c*12-lived)/12))]);
-  F.push(['Новая клетка',`${r.next.getDate()} ${MON[r.next.getMonth()]}`]);
   list($('facts'),F);
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
   screenGrid();views();
