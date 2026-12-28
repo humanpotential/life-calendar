@@ -9,7 +9,7 @@ document.getElementById("life-calendar").innerHTML = `
 <div class="cols" id="lc-main" hidden>
 <section>
 <div id="lc-top" role="status"><p id="lc-t1"></p><p id="lc-t2"></p><p id="lc-t3"></p></div>
-<div id="lc-intro"><h2 class="big" data-t="goalsTitle"></h2><p class="small" data-t="introHint"></p><button id="lc-goals"></button></div>
+<div id="lc-intro"><h2 class="big" data-t="goalsTitle"></h2><button id="lc-goals"></button></div>
 <canvas id="lc-cv" role="img" aria-label="Календарь жизни по месяцам"></canvas>
 <button id="lc-keep" class="link" data-t="next"></button>
 <p class="small"><span data-t="legend"></span> <span id="lc-gl" data-t="goalsLegend"></span></p>
@@ -19,16 +19,14 @@ document.getElementById("life-calendar").innerHTML = `
 <dl id="lc-facts"></dl>
 <details id="lc-set"><summary data-t="settings"></summary>
 <div id="lc-slot2"></div>
-<div class="row"><label for="lc-a"><i style="background:#fff"></i><span data-t="many"></span><b id="lc-ao"></b></label><input type="range" id="lc-a"></div>
+<div class="block"><div class="row"><label for="lc-a"><i style="background:#fff"></i><span data-t="many"></span><b id="lc-ao"></b></label><input type="range" id="lc-a"></div>
 <div class="row"><label for="lc-b"><i style="background:rgba(255,255,255,.68)"></i><span data-t="enough"></span><b id="lc-bo"></b></label><input type="range" id="lc-b"></div>
 <div class="row"><label for="lc-c"><i style="background:rgba(255,255,255,.4)"></i><span data-t="less"></span><b id="lc-co"></b></label><input type="range" id="lc-c"></div>
-<div class="row"><label><i style="background:rgba(255,255,255,.18)"></i><span data-t="care"></span><b id="lc-eo"></b></label></div>
+<div class="row"><label><i style="background:rgba(255,255,255,.18)"></i><span data-t="care"></span><b id="lc-eo"></b></label></div></div>
 <fieldset><legend>Календарь до возраста</legend><div class="pick" id="lc-lifes"></div></fieldset>
 </details>
 <details id="lc-install"><summary data-t="installTitle"></summary>
-<p><b>iPhone.</b> <span data-t="installIphone"></span></p>
-<p><b>Android.</b> <span data-t="installAndroid"></span></p>
-<p class="small" data-t="installAfter"></p></details>
+<div id="lc-steps"></div></details>
 </section>
 </div>
 <div class="view" id="lc-edit" hidden>
@@ -73,7 +71,7 @@ const opts=a=>a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('m').innerHTML=opts(MON.map((t,i)=>[i+1,t]));
 $('y').innerHTML=opts(Array.from({length:100},(_,i)=>[Y-i,Y-i]));
 const radio=(n,l)=>l.map(([v,t])=>`<label><input type="radio" name="lc-${n}" id="lc-${n}-${v}" value="${v}"><span>${t}</span></label>`).join('');
-$('lifes').innerHTML=radio('life',[[80,80],[90,90],[100,100]]);
+$('lifes').innerHTML=radio('life',[70,80,90,100].map(v=>[v,v]));
 
 /* сколько месяцев прожито и сколько дней прошло в текущем месяце жизни */
 function calc(){
@@ -83,7 +81,7 @@ function calc(){
 }
 function fix(){
   const age=Math.floor(calc().lived/12);
-  s.life=Math.max(s.want||T.lifeUntil||90,age>=90?100:age>=80?90:80);
+  s.life=Math.max(s.want||T.lifeUntil||90,age>=90?100:age>=80?90:age>=70?80:70);
   const ev=n=>Math.ceil(n/2)*2;
   if(!s.tuned||!s.c){s.tuned=false;s.a=Math.max(T.manyUntil||60,age+5);s.b=Math.max(T.enoughUntil||70,s.a+4);s.c=Math.max(T.lessUntil||80,s.b+4)}
   s.c=Math.min(ev(s.c),s.life-2);s.b=Math.min(ev(s.b),s.c-2);s.a=Math.min(ev(s.a),s.b-2);
@@ -217,8 +215,8 @@ function render(){
   $('eo').textContent='до '+s.life;
   $('life-'+s.life).checked=true;
   const F=[['Прожито',`${mos(lived)} из ${s.life*12}`]];
-  if(s.a*12>lived)F.push([T.many+' ещё',mos(s.a*12-lived)]);
-  if(s.c*12>lived)F.push(['Активных лет всего впереди',yrs(Math.floor((s.c*12-lived)/12))]);
+  if(s.a*12>lived)F.push([T.factForce,mos(s.a*12-lived)]);
+  if(s.c*12>lived)F.push([T.factYears,yrs(Math.floor((s.c*12-lived)/12))]);
   list($('facts'),F);
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
   screenGrid();views();
@@ -366,6 +364,10 @@ try{
   }
   
 }catch(e){}
+/* шаги установки: на телефоне показываем только его шаги, на компьютере оба списка */
+{const ic={share:'<svg viewBox="0 0 20 20" aria-label="Поделиться"><path d="M10 12.500V2M6.500 5L10 1.500 13.500 5M6.500 8H4v10h12V8h-2.500"/></svg>',dots:'<svg viewBox="0 0 20 20" aria-label="три точки"><path d="M4 10h.01M10 10h.01M16 10h.01" stroke-width="3"/></svg>',more:'<svg viewBox="0 0 20 20" aria-label="три точки"><path d="M10 4v.01M10 10v.01M10 16v.01" stroke-width="3"/></svg>'};
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),and=/Android/.test(ua),li=a=>[].concat(a||[]).map(t=>`<li><span>${t.replace(/\{(\w+)\}/g,(m,k)=>ic[k]||m)}</span></li>`).join('');
+$('steps').innerHTML=(and?'':`<h3>iPhone</h3><ol>${li(T.installIphone)}</ol>`)+(ios?'':`<h3>Android</h3><ol>${li(T.installAndroid)}</ol>`)}
 $('install').hidden=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 
 /* обновление: при каждом открытии и когда наступает новый день */
