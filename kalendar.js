@@ -46,6 +46,7 @@ document.getElementById("life-calendar").innerHTML = `
 <p class="small" id="lc-msg" role="status"></p>
 <div id="lc-slot3"></div>
 <button id="lc-again"></button>
+<a id="lc-logo" href="${(window.LIFE||{}).logoLink||"https://humanpotential.pro/"}" target="_blank" rel="noopener"><img src="${window.LIFE_BASE||""}logo.png" width="122" height="22" alt="Institute of Human Potential"></a>
 </div>
 </div><div id="lc-bar" hidden><nav id="lc-tabs"></nav></div></div>
 `;

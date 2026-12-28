@@ -6,6 +6,8 @@ window.LIFE = {
   icon: "",
 
   /* первый экран */
+  /* куда ведёт логотип */
+  logoLink: "https://humanpotential.pro/",
   heroBig: "Life Calendar",
   askDate: "укажи дату твоего рождения",
   start: "твои важные события жизни",

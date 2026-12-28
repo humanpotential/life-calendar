@@ -124,6 +124,9 @@
 #lc #lc-out{display:block;max-width:100%;max-height:calc(100vh - 350px);max-height:calc(100dvh - 350px);width:auto;height:auto;border:1px solid var(--line)}
 #lc #lc-msg{margin-top:var(--u2)}
 #lc #lc-again{margin:var(--u2) auto 0}
+/* логотип: только в конце последнего экрана */
+#lc #lc-logo{display:block;width:fit-content;margin:calc(var(--u2)*2) auto 0;padding:10px;opacity:.75;border:0;line-height:0}
+#lc #lc-logo img{display:block;width:122px;height:22px}
 #lc #lc-slot3{margin-top:var(--u2);text-align:left}
 #lc #lc-slot3 details{border-top:1px solid var(--line)}
 /* настройки и установка */
