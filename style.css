@@ -30,9 +30,12 @@
 /* показатели и ползунки собраны в плотные блоки */
 #lc dl,#lc .block{margin:0 0 var(--u2);padding:var(--u) 14px;border-radius:5px;background:#101945}
 #lc .block{margin:var(--u2) 0 0}
-#lc dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:3px 0}
+/* числа стоят друг под другом, слова после них начинаются с одной линии */
+#lc dl{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;row-gap:6px}
+#lc dl div,#lc dl dd{display:contents}
+#lc dl dd>b{text-align:right}#lc dl dd>span{white-space:pre}
 #lc dt{font-size:13px;color:var(--dim);font-weight:400}
-#lc dd{margin:0;font-size:13px;color:var(--dim);text-align:right}
+#lc dd{margin:0;font-size:13px;color:var(--dim)}
 #lc dd b{font-size:22px;line-height:1.1;font-weight:600;color:#fff;letter-spacing:-.02em}
 /* 3: поля и кнопки */
 #lc .date{display:flex;gap:var(--u2);max-width:440px}

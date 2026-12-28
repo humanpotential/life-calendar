@@ -281,7 +281,7 @@ function gap(a,b){ /* годы, месяцы и дни между датами *
 }
 /* цифры и слова разного размера */
 const rich=(el,s)=>{el.replaceChildren(...s.split(/(\d+)/).filter(Boolean).map(v=>Object.assign(document.createElement(/\d/.test(v)?'b':'span'),{textContent:v})))};
-const list=(el,F)=>{el.innerHTML=F.map(()=>'<div><dt></dt><dd></dd></div>').join('');F.forEach((f,i)=>{el.children[i].children[0].textContent=f[0];rich(el.children[i].children[1],f[1])})};
+const list=(el,F)=>{el.innerHTML=F.map(()=>'<div><dt></dt><dd></dd></div>').join('');F.forEach((f,i)=>{el.children[i].children[0].textContent=f[0];const v=el.children[i].children[1],u=document.createElement('span');rich(v,f[1]);const n=v.querySelector('b');while(n&&n.nextSibling)u.append(n.nextSibling);v.append(u)})};
 function views(){
   const on=s.mine;
   $('main').hidden=!on||view!=='life';$('edit').hidden=view!=='edit';
