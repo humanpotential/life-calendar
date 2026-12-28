@@ -24,13 +24,11 @@ document.getElementById("life-calendar").innerHTML = `
 <div class="row"><label for="lc-c"><i style="background:rgba(255,255,255,.4)"></i><span data-t="less"></span><b id="lc-co"></b></label><input type="range" id="lc-c"></div>
 <div class="row"><label><i style="background:rgba(255,255,255,.18)"></i><span data-t="care"></span><b id="lc-eo"></b></label></div>
 <fieldset><legend>Календарь до возраста</legend><div class="pick" id="lc-lifes"></div></fieldset>
-<fieldset><legend>Фон обоев</legend><div class="pick" id="lc-bgs"></div></fieldset>
-<p class="small" data-t="settingsHint" style="padding:10px 0 20px"></p>
 </details>
-<div id="lc-install"><h2 data-t="installTitle"></h2>
+<details id="lc-install"><summary data-t="installTitle"></summary>
 <p><b>iPhone.</b> <span data-t="installIphone"></span></p>
 <p><b>Android.</b> <span data-t="installAndroid"></span></p>
-<p class="small" data-t="installAfter"></p></div>
+<p class="small" data-t="installAfter"></p></details>
 </section>
 </div>
 <div class="view" id="lc-edit" hidden>
@@ -64,7 +62,7 @@ const Y=new Date().getFullYear(), days=(y,m)=>new Date(y,m,0).getDate();
 let s={d:1,m:1,y:Y-40,bg:'dark',mine:false,tuned:false,goals:[null,null,null]};
 try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const ruler=document.createElement('canvas').getContext('2d');
-if(s.bg!=='white')s.bg='dark';
+s.bg='dark';
 let view='life',touched=false;
 if(!Array.isArray(s.goals)||s.goals.length!==3)s.goals=[null,null,null];
 const pickSel=()=>{if(!s.goals[s.sel]){const i=s.goals.findIndex(Boolean);s.sel=i<0?null:i}};pickSel();
@@ -76,7 +74,6 @@ $('m').innerHTML=opts(MON.map((t,i)=>[i+1,t]));
 $('y').innerHTML=opts(Array.from({length:100},(_,i)=>[Y-i,Y-i]));
 const radio=(n,l)=>l.map(([v,t])=>`<label><input type="radio" name="lc-${n}" id="lc-${n}-${v}" value="${v}"><span>${t}</span></label>`).join('');
 $('lifes').innerHTML=radio('life',[[80,80],[90,90],[100,100]]);
-$('bgs').innerHTML=radio('bg',[['dark','Синий'],['white','Белый']]);
 
 /* сколько месяцев прожито и сколько дней прошло в текущем месяце жизни */
 function calc(){
@@ -218,7 +215,7 @@ function render(){
   fix();
   [['a',20,6],['b',22,4],['c',24,2]].forEach(([k,lo,hi])=>{const e=$(k);e.step=2;e.min=lo;e.max=s.life-hi;e.value=s[k];$(k+'o').textContent='до '+s[k]});
   $('eo').textContent='до '+s.life;
-  $('life-'+s.life).checked=true;$('bg-'+s.bg).checked=true;
+  $('life-'+s.life).checked=true;
   const F=[['Этот месяц жизни',`день ${r.gone} из ${r.len}`],['Прожито',`${mos(lived)} из ${s.life*12}`]];
   if(s.a*12>lived)F.push([T.many+' ещё',mos(s.a*12-lived)]);
   if(s.c*12>lived)F.push(['Активных лет всего впереди',yrs(Math.floor((s.c*12-lived)/12))]);
@@ -241,7 +238,6 @@ for(const k of['a','b','c'])$(k).addEventListener('input',e=>{
   if(k!=='a')s.a=Math.min(s.a,s.b-2);
   render()});
 root.querySelectorAll('[name=lc-life]').forEach(r=>r.addEventListener('change',()=>{s.want=+r.value;render()}));
-root.querySelectorAll('[name=lc-bg]').forEach(r=>r.addEventListener('change',()=>{s.bg=r.value;render()}));
 
 const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
 const small=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
