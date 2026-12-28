@@ -308,7 +308,7 @@ function editor(){
   const Y0=new Date().getFullYear(),e0=t=>`<option value="">${t}</option>`;
   $('rows').innerHTML=[0,1,2].map(k=>`<div class="g" style="--g:${GC[k]}"><div class="top"><b>${T.one} ${k+1}</b><button type="button" id="lc-x${k}"></button></div>
 <input type="text" id="lc-n${k}" maxlength="60" autocomplete="off" aria-label="${T.one} ${k+1}">
-<div class="date"><select id="lc-gd${k}" aria-label="День" required>${e0('День')}${opts(Array.from({length:31},(_,i)=>[i+1,i+1]))}</select><select id="lc-gm${k}" aria-label="Месяц" required>${e0('Месяц')}${opts(MON.map((t,i)=>[i+1,t]))}</select><select id="lc-gy${k}" aria-label="Год" required>${e0('Год')}${opts(Array.from({length:61},(_,i)=>[Y0+i,Y0+i]))}</select></div></div>`).join('');
+<p class="when">${T.goalWhen}</p><div class="date"><select id="lc-gd${k}" aria-label="День" required>${e0('День')}${opts(Array.from({length:31},(_,i)=>[i+1,i+1]))}</select><select id="lc-gm${k}" aria-label="Месяц" required>${e0('Месяц')}${opts(MON.map((t,i)=>[i+1,t]))}</select><select id="lc-gy${k}" aria-label="Год" required>${e0('Год')}${opts(Array.from({length:61},(_,i)=>[Y0+i,Y0+i]))}</select></div></div>`).join('');
   [0,1,2].forEach(k=>{
     const q=s.goals[k];$('n'+k).placeholder=T.goalPlaceholder;$('x'+k).textContent=T.goalClear;$('x'+k).setAttribute('aria-label',`${T.goalClear}: ${T.one} ${k+1}`);
     if(q){$('n'+k).value=q.name;$('gd'+k).value=q.d;$('gm'+k).value=q.m;if(q.y<Y0)$('gy'+k).add(new Option(q.y,q.y),1);$('gy'+k).value=q.y}

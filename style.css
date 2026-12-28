@@ -105,7 +105,8 @@
 #lc .g .top b{font-size:15px;line-height:1.2;font-weight:700;color:var(--ink)}
 #lc .g .top button{color:var(--ink);min-height:0;line-height:1.2;position:relative}
 #lc .g .top button::after{content:"";position:absolute;inset:-14px -8px}
-#lc .g .date{margin-top:4px}
+#lc .g .when{margin:12px 0 0;font-size:13px;line-height:1.2;color:rgba(29,26,34,.8)}
+#lc .g .date{margin-top:0}
 #lc .err{margin-bottom:var(--u)}
 #lc #lc-gclear,#lc #lc-print{margin-top:var(--u)}
 /* последний экран */
