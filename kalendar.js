@@ -187,13 +187,13 @@ function mosaic(){
     const free=dots.filter(e=>!e.classList.contains('under')&&!e.classList.contains('old'));
     for(let i=0;i<5&&free.length;i++)free.splice(Math.random()*free.length|0,1)[0].classList.add('hot');
   };
-  if(calm){paint([show[0],show[4],show[9],show[14]].filter(Boolean));return}
   let i=0;
   const step=()=>{
-    if(document.hidden||$('first').hidden)return;
+    if($('first').hidden)return;
     const c=show.length;paint(c?[0,1,2].map(d=>i-d).filter(v=>v>=0||i>=c).map(v=>show[(v%c+c)%c]):[]);i++;
   };
-  setTimeout(step,150);setInterval(step,520);
+  /* в телефоне включено «Уменьшение движения»: фото сменяются плавно и медленнее */
+  setTimeout(step,150);setInterval(step,calm?1800:520);
 }
 const lifeDots=()=>{if(!s.mine&&touched){const y=Math.floor(calc().lived/12);dots.forEach((e,k)=>e.classList.toggle('old',k<y))}};
 let started=false;
